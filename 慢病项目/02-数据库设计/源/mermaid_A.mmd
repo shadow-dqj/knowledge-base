@@ -1,0 +1,49 @@
+erDiagram
+    cd_consent {
+        bigint id PK
+        bigint resident_id FK
+        varchar purpose
+        tinyint legal_basis
+        tinyint consent_status
+        date valid_to
+    }
+    cd_resident {
+        bigint id PK
+        bigint tenant_id
+        varchar archive_no
+        varchar name
+        date birth_date
+        char id_card_hash
+        tinyint verify_status
+    }
+    cd_resident_contact {
+        bigint id PK
+        bigint resident_id FK
+        varchar name
+        tinyint relation
+        bit is_agent
+        date agent_valid_to
+    }
+    cd_resident_dup_suspect {
+        bigint id PK
+        bigint resident_id_a FK
+        bigint resident_id_b FK
+        varchar match_basis
+        tinyint status
+        bigint handled_by FK
+    }
+    cd_access_grant {
+        bigint id PK
+    }
+    cd_enrollment {
+        bigint id PK
+    }
+    cd_service_record {
+        bigint id PK
+    }
+    cd_resident ||--o{ cd_resident_contact : "联系人/代理人"
+    cd_resident ||--o{ cd_resident_dup_suspect : "疑似重复(A/B)"
+    cd_resident ||--o{ cd_consent : "处理依据"
+    cd_resident ||--o{ cd_enrollment : "病种纳管"
+    cd_resident ||--o{ cd_service_record : "服务接触"
+    cd_resident |o--o{ cd_access_grant : "授权"
