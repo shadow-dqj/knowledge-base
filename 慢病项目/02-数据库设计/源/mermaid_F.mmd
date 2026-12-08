@@ -1,0 +1,53 @@
+erDiagram
+    cd_access_grant {
+        bigint id PK
+        bigint user_id FK
+        bigint resident_id FK
+        bigint enrollment_id FK
+        tinyint grant_type
+        varchar purpose
+        datetime valid_to
+        tinyint status
+    }
+    cd_audit_log {
+        bigint id PK
+        bigint user_id FK
+        tinyint action
+        varchar object_type
+        bigint object_id
+        bigint resident_id FK
+        tinyint result
+        datetime occur_time
+    }
+    cd_stat_batch {
+        bigint id PK
+        tinyint stat_kind
+        varchar metric_code
+        date period_start
+        date period_end
+        bigint rule_version_id FK
+        int numerator
+        int denominator
+    }
+    cd_stat_batch_item {
+        bigint id PK
+        bigint batch_id FK
+        tinyint subject_type
+        bigint subject_id
+        tinyint role
+        varchar reason
+    }
+    cd_resident {
+        bigint id PK
+    }
+    cd_rule_version {
+        bigint id PK
+    }
+    sys_user {
+        bigint id PK
+    }
+    cd_rule_version ||--o{ cd_stat_batch : "口径"
+    cd_stat_batch ||--o{ cd_stat_batch_item : "明细"
+    cd_resident |o--o{ cd_access_grant : "授权"
+    sys_user ||--o{ cd_access_grant : "被授权"
+    sys_user ||--o{ cd_audit_log : "操作者(逻辑)"
