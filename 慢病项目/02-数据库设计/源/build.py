@@ -82,7 +82,7 @@ def ddl(t):
 
 def write_ddl():
     sql = ["-- liquibase formatted sql", "",
-           "-- changeset chronic:1", "-- comment 慢病管理一期表结构（草案，未评审，勿直接入库）"]
+           "-- changeset chronic:1", "-- comment 慢病管理一期表结构（MySQL）"]
     for dk, dn in S.DOMAINS.items():
         sql.append("\n-- ───── %s %s ─────" % (dk, dn))
         for t in S.TABLES:
@@ -90,6 +90,90 @@ def write_ddl():
                 sql.append(ddl(t))
     body = "\n".join(sql) + "\n"
     (HERE / "ddl_mysql_draft.sql").write_text(body, encoding="utf-8")
+    return body
+
+def pg_type(typ):
+    t = base_type(typ)
+    if t == "bigint":
+        return "int8"
+    if t == "int":
+        return "int4"
+    if t == "tinyint":
+        return "int2"
+    if t == "bit(1)":
+        return "bool"
+    if t == "datetime":
+        return "timestamp"
+    if t == "json":
+        return "jsonb"
+    if t.startswith("decimal"):
+        return t.replace("decimal", "numeric", 1)
+    return t
+
+def pg_default_sql(col):
+    d = flag(col, "d=")
+    if d is None:
+        return None
+    if col["type"] == "bit(1)":
+        return "true" if d == "1" else "false"
+    return d
+
+def pg_idx_name(table_name, idx_name):
+    # PostgreSQL 索引名在同一 schema 下全局唯一，带表名避免跨表同名冲突
+    short = table_name[3:] if table_name.startswith("cd_") else table_name
+    for prefix in ("uk_", "idx_"):
+        if idx_name.startswith(prefix):
+            return "%s%s_%s" % (prefix, short, idx_name[len(prefix):])
+    return "%s_%s" % (short, idx_name)
+
+def ddl_pg(t):
+    cols = full_cols(t)
+    lines = []
+    for col in cols:
+        n = col["name"]
+        if n == "id":
+            lines.append('    "id" int8 NOT NULL')
+            continue
+        parts = ['    "%s"' % n, pg_type(col["type"])]
+        d = pg_default_sql(col)
+        if "nn" in col["flags"]:
+            parts.append("NOT NULL")
+            if d is not None:
+                parts.append("DEFAULT " + d)
+        else:
+            parts.append("DEFAULT NULL")
+        lines.append(" ".join(parts))
+    lines.append('    PRIMARY KEY ("id")')
+    out = ['CREATE TABLE IF NOT EXISTS "%s" (\n%s\n);' % (t["name"], ",\n".join(lines))]
+    for name, cs in t["uniques"]:
+        out.append('CREATE UNIQUE INDEX IF NOT EXISTS "%s" ON "%s" (%s);' % (
+            pg_idx_name(t["name"], name), t["name"], ", ".join('"%s"' % c for c in cs)))
+    if need_tenant_idx(t):
+        out.append('CREATE INDEX IF NOT EXISTS "%s" ON "%s" ("tenant_id");' % (
+            pg_idx_name(t["name"], "idx_tenant_id"), t["name"]))
+    for name, cs in t["indexes"]:
+        out.append('CREATE INDEX IF NOT EXISTS "%s" ON "%s" (%s);' % (
+            pg_idx_name(t["name"], name), t["name"], ", ".join('"%s"' % c for c in cs)))
+    if t["kind"] == "full":
+        for n in ("create_user", "update_user", "deleted"):
+            out.append('CREATE INDEX IF NOT EXISTS "%s" ON "%s" ("%s");' % (
+                pg_idx_name(t["name"], "idx_" + n), t["name"], n))
+    for col in cols:
+        out.append('COMMENT ON COLUMN "%s"."%s" IS \'%s\';' % (
+            t["name"], col["name"], esc_sql(col["comment"])))
+    out.append('COMMENT ON TABLE "%s" IS \'%s\';' % (t["name"], esc_sql(t["cn"] + "表")))
+    return "\n".join(out) + "\n"
+
+def write_ddl_pg():
+    sql = ["-- liquibase formatted sql", "",
+           "-- changeset chronic:1", "-- comment 慢病管理一期表结构（PostgreSQL）"]
+    for dk, dn in S.DOMAINS.items():
+        sql.append("\n-- ───── %s %s ─────" % (dk, dn))
+        for t in S.TABLES:
+            if t["domain"] == dk:
+                sql.append(ddl_pg(t))
+    body = "\n".join(sql) + "\n"
+    (HERE / "ddl_postgresql_draft.sql").write_text(body, encoding="utf-8")
     return body
 
 # ───────────── 数据字典 ─────────────
@@ -147,6 +231,8 @@ REL = [
     ("cd_resident", "||--o{", "cd_resident_contact", "联系人/代理人"),
     ("cd_resident", "||--o{", "cd_resident_dup_suspect", "疑似重复(A/B)"),
     ("cd_resident", "||--o{", "cd_consent", "处理依据"),
+    ("cd_resident", "||--o{", "cd_resident_account", "居民端账号"),
+    ("cd_resident_contact", "|o--o{", "cd_resident_account", "代理人账号"),
     ("cd_resident", "||--o{", "cd_enrollment", "病种纳管"),
     ("cd_team", "||--o{", "cd_team_member", "成员"),
     ("cd_team", "|o--o{", "cd_enrollment", "归属"),
@@ -515,9 +601,13 @@ def to_png(svg, w, h):
 
 DIAGRAMS = [
     ("表结构-A-居民与合规", "A 居民与合规",
-     {"cd_resident_contact": (0, 0), "cd_resident": (1, 0), "cd_resident_dup_suspect": (2, 0), "cd_consent": (2, 1)},
-     [("cd_resident_contact", "resident_id", "cd_resident", "id"), ("cd_resident_dup_suspect", "resident_id_a", "cd_resident", "id"),
-      ("cd_resident_dup_suspect", "resident_id_b", "cd_resident", "id"), ("cd_consent", "resident_id", "cd_resident", "id")],
+     {"cd_resident_contact": (0, 0), "cd_resident_account": (0, 1), "cd_resident": (1, 0), "cd_resident_dup_suspect": (2, 0), "cd_consent": (2, 1)},
+     [("cd_resident_contact", "resident_id", "cd_resident", "id"),
+      ("cd_resident_account", "resident_id", "cd_resident", "id"),
+      ("cd_resident_account", "contact_id", "cd_resident_contact", "id"),
+      ("cd_resident_dup_suspect", "resident_id_a", "cd_resident", "id"),
+      ("cd_resident_dup_suspect", "resident_id_b", "cd_resident", "id"),
+      ("cd_consent", "resident_id", "cd_resident", "id")],
      "cd_resident 为居民主档；联系人、疑似重复、处理依据均以 resident_id 逻辑关联"),
     ("表结构-B-纳管与责任", "B 纳管与责任",
      {"cd_team": (0, 0), "cd_team_member": (0, 1), "cd_enrollment": (1, 0), "cd_enrollment_event": (2, 0), "cd_handover": (2, 1)},
@@ -707,7 +797,7 @@ def write_er_md():
              "8 个核心实体：居民、团队、病种纳管关系（聚合根）、任务、服务记录（接触 + 分病种合并画出）、异常、转诊、归档。\n",
              "![[ER-核心实体.png]]\n", "SVG 版（可缩放）：[[ER-核心实体.svg]]\n",
              "读图要点：\n- **纳管关系是聚合根**：任务、异常、转诊、服务记录都挂在某居民的某病种纳管上，两病共管是两条独立纳管。\n- **任务完成 ≠ 正式归档**：任务与归档状态分表，归档挂在分病种服务记录上。\n- **异常与转诊独立于随访**：原随访完成或归档，不会关闭异常待办和转诊追踪。\n- **任务与异常/转诊的关系用 `cd_task.source_ref` 多态引用**，不在异常/转诊表里反向存任务 ID。\n",
-             "## 2. 全量 ER（24 张表 + sys_user，关键列）\n", "```mermaid\n" + mermaid() + "\n```\n", "## 3. 分域 ER\n"]
+             "## 2. 全量 ER（%d 张表 + sys_user，关键列）\n" % len(S.TABLES), "```mermaid\n" + mermaid() + "\n```\n", "## 3. 分域 ER\n"]
     for dk, dn in S.DOMAINS.items():
         parts += ["### %s %s\n" % (dk, dn), "```mermaid\n" + mermaid(dk) + "\n```\n"]
     parts.append("## 4. 关系清单\n\n见 [[完整表结构与关系#1. 关系总表（外键列 → 被引用表）]]。\n")
@@ -736,6 +826,7 @@ def main():
     if check():
         sys.exit(1)
     body = write_ddl()
+    write_ddl_pg()
     write_dict()
     write_full()
     write_ddl_md(body)
