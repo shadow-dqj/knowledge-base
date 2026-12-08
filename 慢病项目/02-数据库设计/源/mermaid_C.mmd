@@ -1,0 +1,53 @@
+erDiagram
+    cd_rule_version {
+        bigint id PK
+        tinyint disease_type
+        varchar version_no
+        tinyint source_type
+        varchar region_code
+        date effective_from
+        tinyint status
+    }
+    cd_task {
+        bigint id PK
+        bigint enrollment_id FK
+        tinyint task_type
+        varchar plan_key
+        date original_due_date
+        date current_due_date
+        tinyint status
+        bigint rule_version_id FK
+    }
+    cd_task_log {
+        bigint id PK
+        bigint task_id FK
+        tinyint action
+        tinyint contact_result
+        date from_due_date
+        date to_due_date
+        datetime occur_time
+        bigint create_user
+    }
+    cd_abnormal {
+        bigint id PK
+    }
+    cd_enrollment {
+        bigint id PK
+    }
+    cd_referral {
+        bigint id PK
+    }
+    cd_service_record {
+        bigint id PK
+    }
+    cd_stat_batch {
+        bigint id PK
+    }
+    cd_rule_version |o--o{ cd_enrollment : "适用规则"
+    cd_enrollment ||--o{ cd_task : "任务"
+    cd_rule_version |o--o{ cd_task : "生成规则"
+    cd_task ||--o{ cd_task_log : "动作历史"
+    cd_task |o--o{ cd_service_record : "完成依据"
+    cd_task |o--o| cd_abnormal : "复访任务"
+    cd_task |o--o| cd_referral : "接续任务"
+    cd_rule_version ||--o{ cd_stat_batch : "口径"
