@@ -28,7 +28,7 @@ SVG 版（可缩放）：[[ER-核心实体.svg]]
 - **异常与转诊独立于随访**：原随访完成或归档，不会关闭异常待办和转诊追踪。
 - **任务与异常/转诊的关系用 `cd_task.source_ref` 多态引用**，不在异常/转诊表里反向存任务 ID。
 
-## 2. 全量 ER（24 张表 + sys_user，关键列）
+## 2. 全量 ER（25 张表 + sys_user，关键列）
 
 ```mermaid
 erDiagram
@@ -147,6 +147,14 @@ erDiagram
         char id_card_hash
         tinyint verify_status
     }
+    cd_resident_account {
+        bigint id PK
+        bigint resident_id FK
+        bigint contact_id FK
+        tinyint bind_role
+        tinyint channel
+        tinyint verify_status
+    }
     cd_resident_contact {
         bigint id PK
         bigint resident_id FK
@@ -260,6 +268,8 @@ erDiagram
     cd_resident ||--o{ cd_resident_contact : "联系人/代理人"
     cd_resident ||--o{ cd_resident_dup_suspect : "疑似重复(A/B)"
     cd_resident ||--o{ cd_consent : "处理依据"
+    cd_resident ||--o{ cd_resident_account : "居民端账号"
+    cd_resident_contact |o--o{ cd_resident_account : "代理人账号"
     cd_resident ||--o{ cd_enrollment : "病种纳管"
     cd_team ||--o{ cd_team_member : "成员"
     cd_team |o--o{ cd_enrollment : "归属"
@@ -322,6 +332,14 @@ erDiagram
         char id_card_hash
         tinyint verify_status
     }
+    cd_resident_account {
+        bigint id PK
+        bigint resident_id FK
+        bigint contact_id FK
+        tinyint bind_role
+        tinyint channel
+        tinyint verify_status
+    }
     cd_resident_contact {
         bigint id PK
         bigint resident_id FK
@@ -362,6 +380,8 @@ erDiagram
     cd_resident ||--o{ cd_resident_contact : "联系人/代理人"
     cd_resident ||--o{ cd_resident_dup_suspect : "疑似重复(A/B)"
     cd_resident ||--o{ cd_consent : "处理依据"
+    cd_resident ||--o{ cd_resident_account : "居民端账号"
+    cd_resident_contact |o--o{ cd_resident_account : "代理人账号"
     cd_resident ||--o{ cd_enrollment : "病种纳管"
     cd_resident ||--o{ cd_service_record : "服务接触"
     cd_resident |o--o{ cd_access_grant : "授权"
