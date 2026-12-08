@@ -2,7 +2,11 @@
 <text x="64" y="34" font-size="20" fill="#2d3142" font-weight="400" font-family="'Instrument Serif', Georgia, 'Songti SC', serif" text-anchor="start" >一期表结构 · A 居民与合规</text>
 <text x="64" y="54" font-size="10" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >cd_resident 为居民主档；联系人、疑似重复、处理依据均以 resident_id 逻辑关联</text>
 <circle cx="404" cy="156" r="2.6" fill="#4f5d75"/>
-<path d="M404,156 L451,156 Q457,156 457,150 L457,138 Q457,132 463,132 L534,132" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arr)"/>
+<path d="M404,156 L451,156 Q457,156 457,150 L457,132.5 Q457,126.5 463,126.5 L534,126.5" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arr)"/>
+<circle cx="404" cy="458" r="2.6" fill="#4f5d75"/>
+<path d="M404,458 L463,458 Q469,458 469,452 L469,143.5 Q469,137.5 475,137.5 L534,137.5" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arr)"/>
+<circle cx="64" cy="482" r="2.6" fill="#4f5d75"/>
+<path d="M64,482 L46,482 Q40,482 40,476 L40,138 Q40,132 46,132 L64,132" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arr)"/>
 <circle cx="1004" cy="156" r="2.6" fill="#4f5d75"/>
 <path d="M1004,156 L933,156 Q927,156 927,150 L927,127 Q927,121 921,121 L874,121" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arr)"/>
 <circle cx="1004" cy="180" r="2.6" fill="#4f5d75"/>
@@ -37,6 +41,41 @@
 <path d="M64,290 H404" stroke="#bfc0c0" stroke-width="0.8"/>
 <text x="76" y="306" font-size="8" fill="#5a6580" font-weight="500" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" letter-spacing="1.4">INDEXES</text>
 <text x="76" y="320" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >idx_resident_id</text>
+</g>
+<g>
+<rect x="64" y="378" width="340" height="286" rx="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="1"/>
+<path d="M64,422 H404" stroke="#bfc0c0" stroke-width="0.8"/>
+<text x="76" y="396" font-size="12" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >cd_resident_account</text>
+<rect x="352" y="386" width="40" height="13" rx="2" fill="none" stroke="#5a6580" stroke-width="0.8"/>
+<text x="372" y="395.5" font-size="7" fill="#5a6580" font-weight="500" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" letter-spacing="0.8">TABLE</text>
+<text x="76" y="412" font-size="10.5" fill="#5a6580" font-weight="400" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >居民端账号绑定</text>
+<text x="76" y="438" font-size="11.5" fill="#2d3142" font-weight="500" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >id</text>
+<rect x="240" y="428" width="22" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8"/><text x="251" y="437" font-size="7.5" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >PK</text>
+<text x="392" y="438" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="end" >bigint</text>
+<rect x="65" y="446" width="338" height="24" fill="#2d3142" fill-opacity="0.04"/>
+<text x="76" y="462" font-size="11.5" fill="#2d3142" font-weight="500" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >resident_id</text>
+<rect x="240" y="452" width="22" height="12" rx="2" fill="none" stroke="#2e5aa8" stroke-width="0.8"/><text x="251" y="461" font-size="7.5" fill="#2e5aa8" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >FK</text>
+<rect x="266" y="452" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8"/><text x="280" y="461" font-size="7.5" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >UQ*</text>
+<text x="392" y="462" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="end" >bigint</text>
+<text x="76" y="486" font-size="11.5" fill="#2d3142" font-weight="500" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >contact_id</text>
+<rect x="240" y="476" width="22" height="12" rx="2" fill="none" stroke="#2e5aa8" stroke-width="0.8"/><text x="251" y="485" font-size="7.5" fill="#2e5aa8" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >FK</text>
+<text x="392" y="486" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="end" >bigint</text>
+<rect x="65" y="494" width="338" height="24" fill="#2d3142" fill-opacity="0.04"/>
+<text x="76" y="510" font-size="11.5" fill="#2d3142" font-weight="500" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >bind_role</text>
+<rect x="240" y="500" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8"/><text x="254" y="509" font-size="7.5" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >UQ*</text>
+<text x="392" y="510" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="end" >tinyint</text>
+<text x="76" y="534" font-size="11.5" fill="#2d3142" font-weight="500" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >channel</text>
+<rect x="240" y="524" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8"/><text x="254" y="533" font-size="7.5" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >UQ*</text>
+<text x="392" y="534" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="end" >tinyint</text>
+<rect x="65" y="542" width="338" height="24" fill="#2d3142" fill-opacity="0.04"/>
+<text x="76" y="558" font-size="11.5" fill="#2d3142" font-weight="500" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >verify_status</text>
+<text x="392" y="558" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="end" >tinyint</text>
+<text x="76" y="582" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >+ 15 more columns</text>
+<path d="M64,592 H404" stroke="#bfc0c0" stroke-width="0.8"/>
+<text x="76" y="608" font-size="8" fill="#5a6580" font-weight="500" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" letter-spacing="1.4">INDEXES</text>
+<text x="76" y="622" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >uq uk_tenant_channel_openid</text>
+<text x="76" y="636" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >uq uk_tenant_resident_role_phone</text>
+<text x="76" y="650" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >idx_resident_id</text>
 </g>
 <g>
 <rect x="534" y="76" width="340" height="310" rx="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="1"/>
@@ -135,8 +174,12 @@
 <text x="1016" y="636" font-size="8" fill="#5a6580" font-weight="500" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" letter-spacing="1.4">INDEXES</text>
 <text x="1016" y="650" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >idx_resident_purpose</text>
 </g>
-<rect x="445.2" y="136" width="23.6" height="13" rx="2" fill="#f5f5f5"/>
-<text x="457" y="146" font-size="8" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >N:1</text>
+<rect x="445.2" y="133.25" width="23.6" height="13" rx="2" fill="#f5f5f5"/>
+<text x="457" y="143.25" font-size="8" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >N:1</text>
+<rect x="457.2" y="289.75" width="23.6" height="13" rx="2" fill="#f5f5f5"/>
+<text x="469" y="299.75" font-size="8" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >N:1</text>
+<rect x="20.4" y="299" width="39.2" height="13" rx="2" fill="#f5f5f5"/>
+<text x="40" y="309" font-size="8" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >N:0..1</text>
 <rect x="915.2" y="130.5" width="23.6" height="13" rx="2" fill="#f5f5f5"/>
 <text x="927" y="140.5" font-size="8" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >N:1</text>
 <rect x="927.2" y="148" width="23.6" height="13" rx="2" fill="#f5f5f5"/>
