@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1408" height="480" viewBox="0 0 1408 480" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif"><title>一期表结构 · E 异常与转诊</title><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#4f5d75" stroke-width="1.4"/></marker><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="#bfc0c0" fill-opacity="0.35"/></pattern></defs><rect width="100%" height="100%" fill="#f5f5f5"/><rect width="100%" height="100%" fill="url(#dots)"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1408" height="494" viewBox="0 0 1408 494" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif"><title>一期表结构 · E 异常与转诊</title><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#4f5d75" stroke-width="1.4"/></marker><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="#bfc0c0" fill-opacity="0.35"/></pattern></defs><rect width="100%" height="100%" fill="#f5f5f5"/><rect width="100%" height="100%" fill="url(#dots)"/>
 <text x="64" y="34" font-size="20" fill="#2d3142" font-weight="400" font-family="'Instrument Serif', Georgia, 'Songti SC', serif" text-anchor="start" >一期表结构 · E 异常与转诊</text>
 <text x="64" y="54" font-size="10" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >发出 / 对端接诊 / 基层跟进 / 下转签收 分状态记录，不共用一个闭环标记</text>
 <circle cx="534" cy="180" r="2.6" fill="#4f5d75"/>
@@ -6,7 +6,7 @@
 <circle cx="1004" cy="156" r="2.6" fill="#4f5d75"/>
 <path d="M1004,156 L933,156 Q927,156 927,150 L927,138 Q927,132 921,132 L874,132" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arr)"/>
 <g>
-<rect x="64" y="76" width="340" height="320" rx="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="1"/>
+<rect x="64" y="76" width="340" height="334" rx="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="1"/>
 <path d="M64,120 H404" stroke="#bfc0c0" stroke-width="0.8"/>
 <text x="76" y="94" font-size="12" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >cd_abnormal</text>
 <rect x="352" y="84" width="40" height="13" rx="2" fill="none" stroke="#5a6580" stroke-width="0.8"/>
@@ -41,9 +41,10 @@
 <text x="76" y="354" font-size="8" fill="#5a6580" font-weight="500" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" letter-spacing="1.4">INDEXES</text>
 <text x="76" y="368" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >idx_owner_status</text>
 <text x="76" y="382" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >idx_enrollment_id</text>
+<text x="76" y="396" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >idx_resident_id</text>
 </g>
 <g>
-<rect x="534" y="76" width="340" height="320" rx="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="1"/>
+<rect x="534" y="76" width="340" height="334" rx="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="1"/>
 <path d="M534,120 H874" stroke="#bfc0c0" stroke-width="0.8"/>
 <text x="546" y="94" font-size="12" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >cd_referral</text>
 <rect x="822" y="84" width="40" height="13" rx="2" fill="none" stroke="#5a6580" stroke-width="0.8"/>
@@ -72,11 +73,12 @@
 <rect x="535" y="288" width="338" height="24" fill="#2d3142" fill-opacity="0.04"/>
 <text x="546" y="304" font-size="11.5" fill="#2d3142" font-weight="500" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >follow_due_date</text>
 <text x="862" y="304" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="end" >date</text>
-<text x="546" y="328" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >+ 20 more columns</text>
+<text x="546" y="328" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >+ 19 more columns</text>
 <path d="M534,338 H874" stroke="#bfc0c0" stroke-width="0.8"/>
 <text x="546" y="354" font-size="8" fill="#5a6580" font-weight="500" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" letter-spacing="1.4">INDEXES</text>
 <text x="546" y="368" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >idx_owner_follow</text>
 <text x="546" y="382" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >idx_enrollment_id</text>
+<text x="546" y="396" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >idx_resident_id</text>
 </g>
 <g>
 <rect x="1004" y="76" width="340" height="282" rx="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="1"/>
@@ -109,9 +111,9 @@
 <text x="1016" y="330" font-size="8" fill="#5a6580" font-weight="500" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" letter-spacing="1.4">INDEXES</text>
 <text x="1016" y="344" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >idx_referral_time</text>
 </g>
-<rect x="444" y="148" width="26" height="13" rx="2" fill="#f5f5f5"/>
-<text x="457" y="158" font-size="8" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >N:1</text>
-<rect x="914" y="136" width="26" height="13" rx="2" fill="#f5f5f5"/>
+<rect x="437.4" y="148" width="39.2" height="13" rx="2" fill="#f5f5f5"/>
+<text x="457" y="158" font-size="8" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >N:0..1</text>
+<rect x="915.2" y="136" width="23.6" height="13" rx="2" fill="#f5f5f5"/>
 <text x="927" y="146" font-size="8" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >N:1</text>
-<text x="64" y="464" font-size="9" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >逻辑外键（项目惯例不建物理 FK）· 仅展示关键列，完整列见数据字典 · FK 蓝色，N:1 表示多对一</text>
+<text x="64" y="478" font-size="9" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >逻辑外键（项目惯例不建物理 FK）· 仅展示关键列，完整列见数据字典 · FK 蓝色 · UQ* = 复合唯一键成员 · N:0..1 = 可空外键</text>
 </svg>
