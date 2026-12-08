@@ -526,9 +526,106 @@ DIAGRAMS = [
      "统计批次固化口径；授权与审计以 resident_id / user_id 逻辑关联，不建物理外键"),
 ]
 
+
+# ───────────── 完整表结构与关系（全列） ─────────────
+def refs():
+    out = []
+    for t in S.TABLES:
+        for col in full_cols(t):
+            fk = flag(col, "fk=")
+            if fk:
+                tt, tc = fk.split(".")
+                out.append((t["name"], col["name"], tt, tc))
+    return out
+
+def mm_full_entity(t):
+    out = ["    %s {" % t["name"]]
+    for col in full_cols(t):
+        key = "PK" if col["name"] == "id" else ("FK" if flag(col, "fk=") else "")
+        cm = col["comment"].replace('"', "").replace("'", "")
+        out.append('        %s %s%s "%s"' % (mm_type(col["type"]), col["name"], (" " + key) if key else "", cm))
+    out.append("    }")
+    return out
+
+def mermaid_full_cols(domain):
+    names = [t["name"] for t in S.TABLES if t["domain"] == domain]
+    rels = [r for r in REL if r[0] in names or r[2] in names]
+    ents = set(names)
+    for r in rels:
+        ents.update([r[0], r[2]])
+    L = ["erDiagram"]
+    for e in sorted(ents, key=lambda x: (x not in names, x)):
+        if e in names:
+            L += mm_full_entity(TBL[e])
+        else:
+            L += ["    %s {" % e, "        bigint id PK", "    }"]
+    for a, card, b, lab in rels:
+        L.append('    %s %s %s : "%s"' % (a, card, b, lab))
+    return "\n".join(L)
+
+def write_full():
+    R = refs()
+    L = ["---", "title: 完整表结构与关系", "status: 草案待评审", "tags:", "  - 慢病项目", "  - 数据库设计", "  - 表结构", "updated: 2026-12-08", "---", "",
+         "# 完整表结构与关系", "",
+         "> [!note] 说明",
+         "> 图片只展示关键列；本文给出**全部列、全部索引、全部关系和每张表的完整 DDL**。由 `源/build.py` 从 `源/schema_def.py` 生成，请改源文件后重新生成。",
+         "> 全部为**逻辑外键**（项目惯例不建物理 FK）；`sys_user` 是框架已有表。", "",
+         "## 1. 关系总表（外键列 → 被引用表）", "",
+         "| # | 子表（持有外键） | 外键列 | 父表 | 父表列 | 基数 | 说明 |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    for i, (a, ac, b, bc) in enumerate(R, 1):
+        col = [c for c in full_cols(TBL[a]) if c["name"] == ac][0]
+        card = "N : 1" if "nn" in col["flags"] else "N : 0..1"
+        L.append("| %d | `%s` | `%s` | `%s` | `%s` | %s | %s |" % (i, a, ac, b, bc, card, col["comment"].replace("|", "/")))
+    L += ["", "共 %d 条逻辑外键。" % len(R), "", "## 2. 按域的全列 ER 图", "",
+          "每个字段后的引号内为中文说明。关系线只画本域表及其直接关联表（关联表仅显示主键）。", ""]
+    for dk, dn in S.DOMAINS.items():
+        L += ["### %s %s" % (dk, dn), "", "```mermaid", mermaid_full_cols(dk), "```", ""]
+    L += ["## 3. 逐表完整结构", ""]
+    for dk, dn in S.DOMAINS.items():
+        L += ["### %s %s" % (dk, dn), ""]
+        for t in S.TABLES:
+            if t["domain"] != dk:
+                continue
+            outs = [(ac, b, bc) for (a, ac, b, bc) in R if a == t["name"]]
+            ins = [(a, ac, bc) for (a, ac, b, bc) in R if b == t["name"]]
+            L += ["#### `%s` %s" % (t["name"], t["cn"]), "", t["purpose"], "",
+                  "- 对应需求：%s" % t["req"],
+                  "- 类型：%s，共 %d 列" % ("全量（BaseDO + tenant_id）" if t["kind"] == "full" else "只追加（create_* + tenant_id）", len(full_cols(t)))]
+            if t["notes"]:
+                L.append("- 设计要点：%s" % t["notes"])
+            L += ["", "**字段**", "", "| # | 字段 | 类型 | 必填 | 默认 | 键 | 说明 |", "| --- | --- | --- | --- | --- | --- | --- |"]
+            for i, col in enumerate(full_cols(t), 1):
+                d = default_sql(col)
+                L.append("| %d | `%s` | %s | %s | %s | %s | %s |" % (i, col["name"], col["type"],
+                         "是" if ("nn" in col["flags"] or col["name"] == "id") else "否", d if d is not None else "",
+                         keymark(t, col), col["comment"].replace("|", "/")))
+            L += ["", "**索引**", "", "| 名称 | 类型 | 列 |", "| --- | --- | --- |", "| PRIMARY | 主键 | id |"]
+            for n, cs in t["uniques"]:
+                L.append("| `%s` | 唯一 | %s |" % (n, ", ".join(cs)))
+            L.append("| `idx_tenant_id` | 普通 | tenant_id |")
+            for n, cs in t["indexes"]:
+                L.append("| `%s` | 普通 | %s |" % (n, ", ".join(cs)))
+            if t["kind"] == "full":
+                for n in ("create_user", "update_user", "deleted"):
+                    L.append("| `idx_%s` | 普通 | %s |" % (n, n))
+            L += ["", "**关系**", ""]
+            if outs:
+                L.append("- 引用（本表 → 父表）：" + "；".join("`%s` → `%s.%s`" % (ac, b, bc) for ac, b, bc in outs))
+            else:
+                L.append("- 引用：无")
+            if ins:
+                L.append("- 被引用（子表 → 本表）：" + "；".join("`%s.%s`" % (a, ac) for a, ac, bc in ins))
+            else:
+                L.append("- 被引用：无")
+            L += ["", "> [!example]- 完整 DDL（点击展开）", "> ```sql"]
+            L += ["> " + ln if ln else ">" for ln in ddl(t).rstrip("\n").split("\n")]
+            L += ["> ```", ""]
+    (OUT / "完整表结构与关系.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+
 def main():
     write_ddl()
     write_dict()
+    write_full()
     made = []
     for key, title, layout, edges, cap in DIAGRAMS:
         p, w, h = schema_diagram(key, "一期表结构 · " + title, layout, edges, cap)
