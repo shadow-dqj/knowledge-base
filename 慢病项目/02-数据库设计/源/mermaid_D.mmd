@@ -1,0 +1,70 @@
+erDiagram
+    cd_archive_log {
+        bigint id PK
+        bigint archive_id FK
+        tinyint action
+        tinyint result
+        varchar receipt_ref
+        datetime occur_time
+        bigint create_user
+    }
+    cd_archive_record {
+        bigint id PK
+        bigint item_id FK
+        int version_no
+        bit is_current
+        tinyint status
+        varchar receipt_ref
+        bigint supersedes_id FK
+        bigint owner_user_id FK
+    }
+    cd_service_item {
+        bigint id PK
+        bigint record_id FK
+        bigint enrollment_id FK
+        tinyint disease_type
+        tinyint service_type
+        tinyint form_mode
+        tinyint item_status
+        tinyint result_code
+    }
+    cd_service_measure {
+        bigint id PK
+        bigint item_id FK
+        varchar measure_code
+        tinyint value_state
+        decimal value_num
+        varchar unit
+        tinyint source
+        datetime measured_time
+    }
+    cd_service_record {
+        bigint id PK
+        bigint resident_id FK
+        bigint task_id FK
+        tinyint contact_mode
+        datetime service_time
+        bigint executor_user_id FK
+        tinyint record_status
+    }
+    cd_abnormal {
+        bigint id PK
+    }
+    cd_enrollment {
+        bigint id PK
+    }
+    cd_resident {
+        bigint id PK
+    }
+    cd_task {
+        bigint id PK
+    }
+    cd_resident ||--o{ cd_service_record : "服务接触"
+    cd_task |o--o{ cd_service_record : "完成依据"
+    cd_service_record ||--o{ cd_service_item : "分病种"
+    cd_enrollment ||--o{ cd_service_item : "纳管"
+    cd_service_item ||--o{ cd_service_measure : "指标"
+    cd_service_item ||--o{ cd_archive_record : "归档"
+    cd_archive_record |o--o| cd_archive_record : "更正版本"
+    cd_archive_record ||--o{ cd_archive_log : "核对历史"
+    cd_service_item |o--o{ cd_abnormal : "发现于"
