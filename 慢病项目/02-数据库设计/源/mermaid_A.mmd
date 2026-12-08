@@ -32,13 +32,25 @@ erDiagram
         tinyint status
         bigint handled_by FK
     }
+    cd_abnormal {
+        bigint id PK
+    }
     cd_access_grant {
+        bigint id PK
+    }
+    cd_audit_log {
         bigint id PK
     }
     cd_enrollment {
         bigint id PK
     }
+    cd_referral {
+        bigint id PK
+    }
     cd_service_record {
+        bigint id PK
+    }
+    cd_task {
         bigint id PK
     }
     cd_resident ||--o{ cd_resident_contact : "联系人/代理人"
@@ -47,3 +59,7 @@ erDiagram
     cd_resident ||--o{ cd_enrollment : "病种纳管"
     cd_resident ||--o{ cd_service_record : "服务接触"
     cd_resident |o--o{ cd_access_grant : "授权"
+    cd_resident ||--o{ cd_task : "引用:resident_id"
+    cd_resident ||--o{ cd_abnormal : "引用:resident_id"
+    cd_resident ||--o{ cd_referral : "引用:resident_id"
+    cd_resident |o--o{ cd_audit_log : "引用:resident_id"
