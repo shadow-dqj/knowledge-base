@@ -52,17 +52,17 @@
 <rect x="535" y="144" width="338" height="24" fill="#2d3142" fill-opacity="0.04"/>
 <text x="546" y="160" font-size="11.5" fill="#2d3142" font-weight="500" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >record_id</text>
 <rect x="710" y="150" width="22" height="12" rx="2" fill="none" stroke="#2e5aa8" stroke-width="0.8"/><text x="721" y="159" font-size="7.5" fill="#2e5aa8" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >FK</text>
-<rect x="736" y="150" width="22" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8"/><text x="747" y="159" font-size="7.5" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >UQ</text>
+<rect x="736" y="150" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8"/><text x="750" y="159" font-size="7.5" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >UQ*</text>
 <text x="862" y="160" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="end" >bigint</text>
 <text x="546" y="184" font-size="11.5" fill="#2d3142" font-weight="500" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >enrollment_id</text>
 <rect x="710" y="174" width="22" height="12" rx="2" fill="none" stroke="#2e5aa8" stroke-width="0.8"/><text x="721" y="183" font-size="7.5" fill="#2e5aa8" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >FK</text>
 <text x="862" y="184" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="end" >bigint</text>
 <rect x="535" y="192" width="338" height="24" fill="#2d3142" fill-opacity="0.04"/>
 <text x="546" y="208" font-size="11.5" fill="#2d3142" font-weight="500" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >disease_type</text>
-<rect x="710" y="198" width="22" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8"/><text x="721" y="207" font-size="7.5" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >UQ</text>
+<rect x="710" y="198" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8"/><text x="724" y="207" font-size="7.5" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >UQ*</text>
 <text x="862" y="208" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="end" >tinyint</text>
 <text x="546" y="232" font-size="11.5" fill="#2d3142" font-weight="500" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >service_type</text>
-<rect x="710" y="222" width="22" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8"/><text x="721" y="231" font-size="7.5" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >UQ</text>
+<rect x="710" y="222" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8"/><text x="724" y="231" font-size="7.5" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >UQ*</text>
 <text x="862" y="232" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="end" >tinyint</text>
 <rect x="535" y="240" width="338" height="24" fill="#2d3142" fill-opacity="0.04"/>
 <text x="546" y="256" font-size="11.5" fill="#2d3142" font-weight="500" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >form_mode</text>
@@ -91,10 +91,10 @@
 <rect x="1005" y="144" width="338" height="24" fill="#2d3142" fill-opacity="0.04"/>
 <text x="1016" y="160" font-size="11.5" fill="#2d3142" font-weight="500" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >item_id</text>
 <rect x="1180" y="150" width="22" height="12" rx="2" fill="none" stroke="#2e5aa8" stroke-width="0.8"/><text x="1191" y="159" font-size="7.5" fill="#2e5aa8" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >FK</text>
-<rect x="1206" y="150" width="22" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8"/><text x="1217" y="159" font-size="7.5" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >UQ</text>
+<rect x="1206" y="150" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8"/><text x="1220" y="159" font-size="7.5" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >UQ*</text>
 <text x="1332" y="160" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="end" >bigint</text>
 <text x="1016" y="184" font-size="11.5" fill="#2d3142" font-weight="500" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >measure_code</text>
-<rect x="1180" y="174" width="22" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8"/><text x="1191" y="183" font-size="7.5" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >UQ</text>
+<rect x="1180" y="174" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8"/><text x="1194" y="183" font-size="7.5" fill="#2d3142" font-weight="600" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >UQ*</text>
 <text x="1332" y="184" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="end" >varchar(30)</text>
 <rect x="1005" y="192" width="338" height="24" fill="#2d3142" fill-opacity="0.04"/>
 <text x="1016" y="208" font-size="11.5" fill="#2d3142" font-weight="500" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif" text-anchor="start" >value_state</text>
@@ -114,9 +114,9 @@
 <text x="1016" y="354" font-size="8" fill="#5a6580" font-weight="500" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" letter-spacing="1.4">INDEXES</text>
 <text x="1016" y="368" font-size="9" fill="#4f5d75" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >uq uk_item_measure</text>
 </g>
-<rect x="444" y="136" width="26" height="13" rx="2" fill="#f5f5f5"/>
+<rect x="445.2" y="136" width="23.6" height="13" rx="2" fill="#f5f5f5"/>
 <text x="457" y="146" font-size="8" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >N:1</text>
-<rect x="914" y="136" width="26" height="13" rx="2" fill="#f5f5f5"/>
+<rect x="915.2" y="136" width="23.6" height="13" rx="2" fill="#f5f5f5"/>
 <text x="927" y="146" font-size="8" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="middle" >N:1</text>
-<text x="64" y="464" font-size="9" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >逻辑外键（项目惯例不建物理 FK）· 仅展示关键列，完整列见数据字典 · FK 蓝色，N:1 表示多对一</text>
+<text x="64" y="464" font-size="9" fill="#5a6580" font-weight="400" font-family="'Geist Mono', Consolas, ui-monospace, monospace" text-anchor="start" >逻辑外键（项目惯例不建物理 FK）· 仅展示关键列，完整列见数据字典 · FK 蓝色 · UQ* = 复合唯一键成员 · N:0..1 = 可空外键</text>
 </svg>
