@@ -1,0 +1,359 @@
+{
+  "nodes": [
+    {
+      "id": "grp-entry",
+      "type": "group",
+      "x": -80,
+      "y": -60,
+      "width": 520,
+      "height": 620,
+      "color": "5",
+      "label": "1. 测试环境后台入口（营销管理 > 团购秒杀）"
+    },
+    {
+      "id": "grp-config",
+      "type": "group",
+      "x": 520,
+      "y": -60,
+      "width": 660,
+      "height": 760,
+      "color": "6",
+      "label": "2. 团购管理核心配置中心（6大Tab -> 1主表 + 7子表）"
+    },
+    {
+      "id": "grp-redis",
+      "type": "group",
+      "x": 1260,
+      "y": -60,
+      "width": 460,
+      "height": 420,
+      "color": "4",
+      "label": "3. Redis 缓存发布与同步层"
+    },
+    {
+      "id": "grp-cend",
+      "type": "group",
+      "x": 1260,
+      "y": 420,
+      "width": 460,
+      "height": 460,
+      "color": "2",
+      "label": "4. C端购买、订单履约与核销"
+    },
+    {
+      "id": "grp-ops",
+      "type": "group",
+      "x": 1800,
+      "y": -60,
+      "width": 520,
+      "height": 940,
+      "color": "3",
+      "label": "5. 自动化调度、异常补发与财务分析"
+    },
+    {
+      "id": "grp-risk",
+      "type": "group",
+      "x": -80,
+      "y": 620,
+      "width": 520,
+      "height": 340,
+      "color": "1",
+      "label": "6. 源码审查高风险缺陷提示"
+    },
+    {
+      "id": "n-menu-group",
+      "type": "text",
+      "x": -40,
+      "y": 0,
+      "width": 440,
+      "height": 130,
+      "color": "5",
+      "text": "### 团购管理（核心，menuid: 305010）\n- 页面：`groupOrSeckillList.html?type=2`\n- 接口：`ComfindgroupactivitiesList`\n- 能力：按主题/类型筛选、实时查Redis锁定量、新增/编辑、生成推广二维码"
+    },
+    {
+      "id": "n-menu-cat",
+      "type": "text",
+      "x": -40,
+      "y": 150,
+      "width": 440,
+      "height": 110,
+      "color": "5",
+      "text": "### 团购分类（menuid: 305020）\n- 页面：`groupOrSeckillGoodsCategoryList.html?type=2`\n- 表：`s_groupactivitiestype`（增删改查）\n- 现状：团购编辑页未绑定该分类下拉"
+    },
+    {
+      "id": "n-menu-order",
+      "type": "text",
+      "x": -40,
+      "y": 280,
+      "width": 440,
+      "height": 120,
+      "color": "5",
+      "text": "### 团购订单（menuid: 305030）\n- 页面：`groupnoOrderList.html` / `Modify.html`\n- 能力：自然日/精确时间双模式查询、汇总、全量导出、查看券/商品/加油金流水"
+    },
+    {
+      "id": "n-menu-nosend",
+      "type": "text",
+      "x": -40,
+      "y": 420,
+      "width": 440,
+      "height": 110,
+      "color": "5",
+      "text": "### 未发加油金订单（menuid: 305031）\n- 页面：`nosendgroupnoOrderList.html`\n- 能力：排查分享已支付但未落 `s_goldmoneyorder` 的异常单并一键补发"
+    },
+    {
+      "id": "n-tab-1",
+      "type": "text",
+      "x": 560,
+      "y": 0,
+      "width": 280,
+      "height": 140,
+      "color": "6",
+      "text": "**Tab1 基本信息**\n- 编号/主题/类型(2团购,9异业)\n- 起止时间/总数量/限购数\n- 首页推荐/须知开关/上下架\n- *编辑页独有：支付方式ispos、隐藏列表isnotlist*"
+    },
+    {
+      "id": "n-tab-2",
+      "type": "text",
+      "x": 860,
+      "y": 0,
+      "width": 280,
+      "height": 140,
+      "color": "6",
+      "text": "**Tab2 无条件购买 (`listindex=0`)**\n- 默认单价 `price`\n- 优惠券组合 `s_groupactivitieslist`\n- 商品组合 `s_groupactivitiesproduct`\n- 购买须知 / 购买后提示富文本"
+    },
+    {
+      "id": "n-tab-3",
+      "type": "text",
+      "x": 560,
+      "y": 160,
+      "width": 280,
+      "height": 140,
+      "color": "6",
+      "text": "**Tab3 有条件购买 (`ismedium`)**\n- 多组差异化规则 (`typeid=1`)\n- 绑定用户标签 `s_groupactivitiescond`\n- 每组独立单价/券/商品/须知\n- 回显：`ComGroupSale_List`"
+    },
+    {
+      "id": "n-tab-4",
+      "type": "text",
+      "x": 860,
+      "y": 160,
+      "width": 280,
+      "height": 140,
+      "color": "6",
+      "text": "**Tab4 分享策略 (`isrr / issharcond`)**\n- 分享推荐活动 + 海报图 + 二维码坐标\n- 无条件/按标签送券 `s_groupactivitiestccoupon`\n- 送加油金 `usermoney`\n- 回显：`ComGroupShare_List`"
+    },
+    {
+      "id": "n-tab-5",
+      "type": "text",
+      "x": 560,
+      "y": 320,
+      "width": 280,
+      "height": 110,
+      "color": "6",
+      "text": "**Tab5 团购内容**\n- 活动主图 `pic` (`Common/Upload`)\n- 简介富文本 `actbody` (CKEditor)"
+    },
+    {
+      "id": "n-tab-6",
+      "type": "text",
+      "x": 860,
+      "y": 320,
+      "width": 280,
+      "height": 110,
+      "color": "6",
+      "text": "**Tab6 异业合作设置 (`isdistributor`)**\n- 异业伙伴白名单 `s_groupactivitiesdistributor`\n- 异业海报 + 动态码/倒计时/库存坐标 (`hbpicps` 12段)"
+    },
+    {
+      "id": "n-db-save",
+      "type": "text",
+      "x": 560,
+      "y": 470,
+      "width": 580,
+      "height": 190,
+      "color": "6",
+      "text": "### 持久化落库（Coms_groupactivitiesBAL）\n- 接口：`Addgroupactivities` / `Modifygroupactivities`\n- **编辑采用先清空7张子表再全量重建 + `SaveChanges()`**\n- 主表：`s_groupactivities`\n- 子表：`condlist` / `cond` / `list`(买券) / `product`(商品快照) / `tccoupon`(分享券) / `tcoldcoupon` / `distributor`"
+    },
+    {
+      "id": "n-redis-single",
+      "type": "text",
+      "x": 1300,
+      "y": 0,
+      "width": 380,
+      "height": 160,
+      "color": "4",
+      "text": "### 单活动缓存（上架写入 / 下架清除）\n- `comgroupactivities:{cid}:{sendid}`（主信息）\n- `comgroupactivitieslist:{cid}:{sendid}`（6张子表聚合）\n- `comgroupactivitiesbuycount:{cid}:{sendid}`（已购数）\n- `comgroupactivitieslockcount:{cid}:{sendid}`（锁定量）"
+    },
+    {
+      "id": "n-redis-list",
+      "type": "text",
+      "x": 1300,
+      "y": 180,
+      "width": 380,
+      "height": 150,
+      "color": "4",
+      "text": "### 企业列表与用户限购缓存\n- `comselectlistgroupactivities:{cid}`（在架活动全量重建）\n- `comgroupactivitiesdistributor:{cid}`（在架异业伙伴）\n- `comgroupactivitiesusercount:{sendid}:{userid}`（**下架时按历史下单用户清理**）"
+    },
+    {
+      "id": "n-cend-buy",
+      "type": "text",
+      "x": 1300,
+      "y": 480,
+      "width": 380,
+      "height": 170,
+      "color": "2",
+      "text": "### C端购买与下单落库\n- 扫码/首页进详情页，按用户标签匹配默认或条件套餐\n- 创建 `s_grouporder`（`-1`未支付 -> `0`已支付 / `2`已取消）\n- 发放券明细 `s_grouporderlist` + 商品 `s_grouporderproductlist`\n- 若 `orderfrom='1'` 分享单，记录推荐人 `fromuserid` 与 `usermoney`"
+    },
+    {
+      "id": "n-sta-off",
+      "type": "text",
+      "x": 1300,
+      "y": 680,
+      "width": 380,
+      "height": 160,
+      "color": "2",
+      "text": "### 站端/POS 线下核销\n- 接口：`sta/grouporder/Staoffgrouporder`\n- 条件：`offisstate='-1'` 且归属当前油站\n- 动作：改 `offisstate='0'` + 记录核销人/时间\n- 同步更新 ES 索引 `comgrouporder-index`"
+    },
+    {
+      "id": "n-job-offshelf",
+      "type": "text",
+      "x": 1840,
+      "y": 0,
+      "width": 440,
+      "height": 240,
+      "color": "3",
+      "text": "### 团购到期自动下架（Quartz 定时作业）\n- 端点：`POST job/groupactivities/autooffshelf`\n- 鉴权：`MD5('bjos'+timestamp+'codoonyun.com')`\n- 规则：每小时整点扫描 `isstate='0' AND edate < now`\n- 动作：\n  1. 改 `isstate='1'`，`mname='系统自动下架'`\n  2. 同步下架 `s_groupactivitiesdistributor`\n  3. `updatredis()` 清理缓存 + 重建企业列表缓存\n- 注意：需手工执行 SQL 在 `quartz` 库登记"
+    },
+    {
+      "id": "n-ops-resend",
+      "type": "text",
+      "x": 1840,
+      "y": 290,
+      "width": 440,
+      "height": 270,
+      "color": "3",
+      "text": "### 未发加油金补发（`ComGetgoldmoneyorderListNosendCmd`）\n- 排查：`s_grouporder` 有 `usermoney>0 & orderfrom='1'` 但 `s_goldmoneyorder` 不存在\n- `czaccount()` 补发链路：\n  1. 写入 `s_goldmoneyorder` (`orderno='TG'+随机数`, `fromtypeid='4'`)\n  2. 累加推荐人 `s_account` (`maccpoints`, `mrespoints`)\n  3. 写入 ES `comgoldmoneyorder-index`\n  4. 调模板 `2002` 发送微信模板消息通知"
+    },
+    {
+      "id": "n-ops-rpt",
+      "type": "text",
+      "x": 1840,
+      "y": 610,
+      "width": 440,
+      "height": 230,
+      "color": "3",
+      "text": "### 团购加油金收益分析（menuid: 802016）\n- 页面：`comgoldmoneyusermoneyList.html`\n- 接口：`com/rpt/Comgoldmoneyusermoney` & `...all`\n- 口径：基于 `s_grouporder` (`isstate='0'` & `fromuserid` 非空)\n- 维度：按推荐人/活动统计总收益、分享总单数/人数、收益单/未收益单，支持点击下钻明细"
+    },
+    {
+      "id": "n-risk-list",
+      "type": "text",
+      "x": -40,
+      "y": 680,
+      "width": 440,
+      "height": 250,
+      "color": "1",
+      "text": "### 重点缺陷与隐患\n1. **分享条件越界崩溃**：`Coms_groupactivitiesBAL` L380/L745 遍历 `listmediumlistidtj` 误取 `listmediumlistid[n]`\n2. **补发SQL缺状态过滤**：`NosendCmd` 漏 `isstate='0'`\n3. **列表筛选失效**：`#scdata` vs `#scdate` 不匹配；`GetExpression` 漏 `sharno`\n4. **编辑重置统计**：`Modify` 清零 `sharcount` 等计数\n5. **结束时间零点**：选日期存 `00:00:00` 提前1天下架\n6. **SQL拼接**：`Coms_grouporderBAL` 存在拼接注入风险"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-1",
+      "fromNode": "n-menu-group",
+      "fromSide": "right",
+      "toNode": "n-tab-1",
+      "toSide": "left",
+      "label": "添加 / 编辑"
+    },
+    {
+      "id": "e-2",
+      "fromNode": "n-tab-1",
+      "fromSide": "bottom",
+      "toNode": "n-db-save",
+      "toSide": "top"
+    },
+    {
+      "id": "e-3",
+      "fromNode": "n-tab-6",
+      "fromSide": "bottom",
+      "toNode": "n-db-save",
+      "toSide": "top",
+      "label": "统一提交"
+    },
+    {
+      "id": "e-4",
+      "fromNode": "n-db-save",
+      "fromSide": "right",
+      "toNode": "n-redis-single",
+      "toSide": "left",
+      "label": "isstate=0 发布"
+    },
+    {
+      "id": "e-5",
+      "fromNode": "n-db-save",
+      "fromSide": "right",
+      "toNode": "n-redis-list",
+      "toSide": "left",
+      "label": "重建列表缓存"
+    },
+    {
+      "id": "e-6",
+      "fromNode": "n-redis-single",
+      "fromSide": "bottom",
+      "toNode": "n-cend-buy",
+      "toSide": "top",
+      "label": "高并发读配置/扣库存"
+    },
+    {
+      "id": "e-7",
+      "fromNode": "n-cend-buy",
+      "fromSide": "bottom",
+      "toNode": "n-sta-off",
+      "toSide": "top",
+      "label": "到店核销"
+    },
+    {
+      "id": "e-8",
+      "fromNode": "n-job-offshelf",
+      "fromSide": "left",
+      "toNode": "n-redis-single",
+      "toSide": "right",
+      "label": "到期清理/下架"
+    },
+    {
+      "id": "e-9",
+      "fromNode": "n-job-offshelf",
+      "fromSide": "left",
+      "toNode": "n-redis-list",
+      "toSide": "right",
+      "label": "重建企业列表"
+    },
+    {
+      "id": "e-10",
+      "fromNode": "n-cend-buy",
+      "fromSide": "right",
+      "toNode": "n-ops-resend",
+      "toSide": "left",
+      "label": "分享单漏发加油金"
+    },
+    {
+      "id": "e-11",
+      "fromNode": "n-cend-buy",
+      "fromSide": "right",
+      "toNode": "n-ops-rpt",
+      "toSide": "left",
+      "label": "分享收益汇总"
+    },
+    {
+      "id": "e-12",
+      "fromNode": "n-menu-order",
+      "fromSide": "right",
+      "toNode": "n-cend-buy",
+      "toSide": "left",
+      "label": "查询/导出/详情"
+    },
+    {
+      "id": "e-13",
+      "fromNode": "n-menu-nosend",
+      "fromSide": "right",
+      "toNode": "n-ops-resend",
+      "toSide": "left",
+      "label": "一键补发触发"
+    }
+  ]
+}
