@@ -37,6 +37,9 @@ erDiagram
     cd_referral {
         bigint id PK
     }
+    cd_resident {
+        bigint id PK
+    }
     cd_service_record {
         bigint id PK
     }
@@ -48,6 +51,7 @@ erDiagram
     cd_rule_version |o--o{ cd_task : "生成规则"
     cd_task ||--o{ cd_task_log : "动作历史"
     cd_task |o--o{ cd_service_record : "完成依据"
-    cd_task |o--o| cd_abnormal : "复访任务"
-    cd_task |o--o| cd_referral : "接续任务"
+    cd_abnormal ||--o{ cd_task : "复访任务(source_ref)"
+    cd_referral ||--o{ cd_task : "追踪/接续任务(source_ref)"
     cd_rule_version ||--o{ cd_stat_batch : "口径"
+    cd_resident ||--o{ cd_task : "引用:resident_id"
