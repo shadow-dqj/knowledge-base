@@ -16,6 +16,14 @@ erDiagram
         char id_card_hash
         tinyint verify_status
     }
+    cd_resident_account {
+        bigint id PK
+        bigint resident_id FK
+        bigint contact_id FK
+        tinyint bind_role
+        tinyint channel
+        tinyint verify_status
+    }
     cd_resident_contact {
         bigint id PK
         bigint resident_id FK
@@ -56,6 +64,8 @@ erDiagram
     cd_resident ||--o{ cd_resident_contact : "联系人/代理人"
     cd_resident ||--o{ cd_resident_dup_suspect : "疑似重复(A/B)"
     cd_resident ||--o{ cd_consent : "处理依据"
+    cd_resident ||--o{ cd_resident_account : "居民端账号"
+    cd_resident_contact |o--o{ cd_resident_account : "代理人账号"
     cd_resident ||--o{ cd_enrollment : "病种纳管"
     cd_resident ||--o{ cd_service_record : "服务接触"
     cd_resident |o--o{ cd_access_grant : "授权"
