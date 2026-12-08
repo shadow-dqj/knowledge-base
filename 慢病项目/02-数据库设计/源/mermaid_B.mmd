@@ -22,12 +22,12 @@ erDiagram
     cd_handover {
         bigint id PK
         bigint enrollment_id FK
-        tinyint handover_type
+        tinyint object_type
+        bigint object_id
         bigint from_user_id FK
         bigint to_user_id FK
         tinyint status
         datetime submit_time
-        datetime confirm_time
     }
     cd_team {
         bigint id PK
@@ -41,10 +41,16 @@ erDiagram
         bigint team_id FK
         bigint user_id FK
         tinyint member_role
-        bit can_custody
+        bit is_custodian
         date leave_date
     }
     cd_abnormal {
+        bigint id PK
+    }
+    cd_access_grant {
+        bigint id PK
+    }
+    cd_archive_record {
         bigint id PK
     }
     cd_referral {
@@ -57,6 +63,9 @@ erDiagram
         bigint id PK
     }
     cd_service_item {
+        bigint id PK
+    }
+    cd_stat_batch {
         bigint id PK
     }
     cd_task {
@@ -76,3 +85,6 @@ erDiagram
     cd_enrollment ||--o{ cd_abnormal : "异常"
     cd_enrollment ||--o{ cd_referral : "转诊"
     sys_user ||--o{ cd_team_member : "账号"
+    cd_enrollment ||--o{ cd_archive_record : "引用:enrollment_id"
+    cd_team |o--o{ cd_stat_batch : "引用:team_id"
+    cd_enrollment |o--o{ cd_access_grant : "引用:enrollment_id"
