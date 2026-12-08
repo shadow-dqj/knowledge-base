@@ -46,6 +46,9 @@ def esc_sql(s):
     return s.replace("'", "''")
 
 # ───────────── DDL ─────────────
+def need_tenant_idx(t):
+    return not any(cs[0] == "tenant_id" for _, cs in t["uniques"] + t["indexes"])
+
 def ddl(t):
     cols = full_cols(t)
     lines = []
@@ -67,7 +70,8 @@ def ddl(t):
     lines.append("    PRIMARY KEY (`id`)")
     for name, cs in t["uniques"]:
         lines.append("    UNIQUE INDEX `%s`(%s)" % (name, ", ".join("`%s`" % c for c in cs)))
-    lines.append("    INDEX `idx_tenant_id`(`tenant_id`)")
+    if need_tenant_idx(t):
+        lines.append("    INDEX `idx_tenant_id`(`tenant_id`)")
     for name, cs in t["indexes"]:
         lines.append("    INDEX `%s`(%s)" % (name, ", ".join("`%s`" % c for c in cs)))
     if t["kind"] == "full":
@@ -95,10 +99,16 @@ def keymark(t, col):
         marks.append("PK")
     if flag(col, "fk="):
         marks.append("FK→" + flag(col, "fk="))
+    uq = None
     for name, cs in t["uniques"]:
-        if col["name"] in cs and col["name"] not in ("tenant_id", "deleted"):
-            marks.append("UQ")
-            break
+        real = [x for x in cs if x not in ("tenant_id", "deleted")]
+        if col["name"] in real:
+            if len(real) == 1:
+                uq = "UQ"
+                break
+            uq = "UQ*"
+    if uq:
+        marks.append(uq)
     return " ".join(marks)
 
 def write_dict():
@@ -129,7 +139,7 @@ def write_dict():
                     d if d is not None else "", keymark(t, col), col["comment"].replace("|", "/")))
             idx = ["`%s`(%s)%s" % (n, ", ".join(cs), "（唯一）") for n, cs in t["uniques"]]
             idx += ["`%s`(%s)" % (n, ", ".join(cs)) for n, cs in t["indexes"]]
-            L += ["", "索引：" + "；".join(["`idx_tenant_id`(tenant_id)"] + idx)]
+            L += ["", "索引：" + "；".join((["`idx_tenant_id`(tenant_id)"] if need_tenant_idx(t) else []) + idx)]
     (OUT / "数据字典.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 # ───────────── Mermaid ER ─────────────
@@ -156,10 +166,10 @@ REL = [
     ("cd_archive_record", "||--o{", "cd_archive_log", "核对历史"),
     ("cd_enrollment", "||--o{", "cd_abnormal", "异常"),
     ("cd_service_item", "|o--o{", "cd_abnormal", "发现于"),
-    ("cd_task", "|o--o|", "cd_abnormal", "复访任务"),
+    ("cd_abnormal", "||--o{", "cd_task", "复访任务(source_ref)"),
     ("cd_abnormal", "|o--o{", "cd_referral", "转诊"),
     ("cd_enrollment", "||--o{", "cd_referral", "转诊"),
-    ("cd_task", "|o--o|", "cd_referral", "接续任务"),
+    ("cd_referral", "||--o{", "cd_task", "追踪/接续任务(source_ref)"),
     ("cd_referral", "||--o{", "cd_referral_follow", "追踪动作"),
     ("cd_rule_version", "||--o{", "cd_stat_batch", "口径"),
     ("cd_stat_batch", "||--o{", "cd_stat_batch_item", "明细"),
@@ -168,6 +178,15 @@ REL = [
     ("sys_user", "||--o{", "cd_access_grant", "被授权"),
     ("sys_user", "||--o{", "cd_audit_log", "操作者(逻辑)"),
 ]
+
+def fill_rel():
+    have = {frozenset([a, b]) for a, _, b, _ in REL}
+    for a, ac, b, bc in refs():
+        if b == "sys_user" or a == b or frozenset([a, b]) in have:
+            continue
+        col = [c for c in full_cols(TBL[a]) if c["name"] == ac][0]
+        REL.append((b, "||--o{" if "nn" in col["flags"] else "|o--o{", a, "引用:" + ac))
+        have.add(frozenset([a, b]))
 
 def mm_type(typ):
     return re.sub(r"\(.*\)", "", base_type(typ)).strip().split()[0]
@@ -237,8 +256,9 @@ def text(x, y, s, size=12, fill=INK, weight=400, family=None, anchor="start", ex
         x, y, size, fill, weight, (family or SANS).replace('"', "'"), anchor, extra, E(s))
 
 def chip(x, y, label, fill=INK):
-    return ('<rect x="%g" y="%g" width="22" height="12" rx="2" fill="none" stroke="%s" stroke-width="0.8"/>' % (x, y, fill)
-            + text(x + 11, y + 9, label, 7.5, fill, 600, MONO, "middle"))
+    w = 22 if len(label) <= 2 else 28
+    return ('<rect x="%g" y="%g" width="%d" height="12" rx="2" fill="none" stroke="%s" stroke-width="0.8"/>' % (x, y, w, fill)
+            + text(x + w / 2, y + 9, label, 7.5, fill, 600, MONO, "middle"))
 
 # ───────────── 表结构图（db-schema 风格） ─────────────
 TW, HH, RH = 340, 44, 24
@@ -271,13 +291,13 @@ def draw_table(t, x, y, dim=False):
             o.append('<rect x="%g" y="%g" width="%d" height="%d" fill="%s" fill-opacity="0.04"/>' % (x + 1, ry, TW - 2, RH, INK))
         cy = ry + 16
         o.append(text(x + 12, cy, col["name"], 11.5, INK, 500))
-        km = keymark(t, col)
+        kms = keymark(t, col).split()
         cx = x + 176
         for lab in ("PK" if col["name"] == "id" else None, "FK" if flag(col, "fk=") else None,
-                    "UQ" if "UQ" in km else None):
+                    "UQ" if "UQ" in kms else ("UQ*" if "UQ*" in kms else None)):
             if lab:
                 o.append(chip(cx, ry + 6, lab, LINK if lab == "FK" else INK))
-                cx += 26
+                cx += (26 if len(lab) <= 2 else 32)
         o.append(text(x + TW - 12, cy, base_type(col["type"]), 9, MUTED, 400, MONO, "end"))
         ry += RH
     if more > 0:
@@ -365,13 +385,14 @@ def schema_diagram(key, title, layout, edges, caption):
             lx, ly = mid, (y1 + y2) / 2
         out.append('<circle cx="%g" cy="%g" r="2.6" fill="%s"/>' % (x1, y1, MUTED))
         out.append('<path d="%s" fill="none" stroke="%s" stroke-width="1.2" marker-end="url(#arr)"/>' % (rounded(pts), MUTED))
-        labels.append((lx, ly, "N:1"))
+        fkcol = [c for c in full_cols(st) if c["name"] == sc][0]
+        labels.append((lx, ly, "N:1" if "nn" in fkcol["flags"] else "N:0..1"))
     for tname, (px, py) in pos.items():
         out.append(draw_table(TBL[tname], px, py))
     for lx, ly, lab in labels:
-        out.append('<rect x="%g" y="%g" width="26" height="13" rx="2" fill="%s"/>' % (lx - 13, ly - 8, PAPER))
+        out.append('<rect x="%g" y="%g" width="%g" height="13" rx="2" fill="%s"/>' % (lx - (4 + len(lab) * 2.6), ly - 8, 8 + len(lab) * 5.2, PAPER))
         out.append(text(lx, ly + 2, lab, 8, SOFT, 400, MONO, "middle"))
-    out.append(text(MX, H - 16, "逻辑外键（项目惯例不建物理 FK）· 仅展示关键列，完整列见数据字典 · FK 蓝色，N:1 表示多对一", 9, SOFT, 400, MONO))
+    out.append(text(MX, H - 16, "逻辑外键（项目惯例不建物理 FK）· 仅展示关键列，完整列见数据字典 · FK 蓝色 · UQ* = 复合唯一键成员 · N:0..1 = 可空外键", 9, SOFT, 400, MONO))
     out.append("</svg>")
     path = ATT / (key + ".svg")
     path.write_text("\n".join(out), encoding="utf-8")
@@ -398,7 +419,7 @@ def er_overview():
         "cd_team": ("随访团队", ["# id", "name", "leader_user_id", "status"], False),
         "cd_enrollment": ("病种纳管关系", ["# id", "→ resident_id", "disease_type · cycle_no", "→ team_id · owner_user_id", "status · archive_mode"], True),
         "cd_task": ("随访任务", ["# id", "→ enrollment_id", "task_type · plan_key", "original_due_date", "current_due_date · status"], False),
-        "cd_service_item": ("分病种服务记录", ["# id", "→ record_id · → enrollment_id", "service_type · form_mode", "item_status · result_code"], False),
+        "cd_service_item": ("服务记录（接触+分病种）", ["# id（分病种记录）", "→ record_id（服务接触）", "→ enrollment_id", "service_type · form_mode", "item_status · result_code"], False),
         "cd_abnormal": ("异常事件", ["# id", "→ enrollment_id", "→ source_item_id", "abnormal_type · is_critical", "status · revisit_due_date"], False),
         "cd_referral": ("转诊追踪", ["# id", "→ enrollment_id · → abnormal_id", "issue_status", "receive_status", "follow_status · follow_due_date"], False),
         "cd_archive_record": ("归档状态", ["# id", "→ item_id · version_no", "status", "receipt_ref · supersedes_id"], False),
@@ -471,7 +492,7 @@ def er_overview():
         s, _ = er_box(*pos[n], n, ents[n][0], ents[n][1], ents[n][2])
         boxes.append(s)
     o += lines + boxes
-    o.append(text(X0, H - 20, "1 = 一；N = 多；0..1 = 零或一。强调色 = 聚合根（病种纳管关系）。规则版本、团队成员、统计批次、授权与审计等支撑表见表结构图。", 9, SOFT, 400, SANS))
+    o.append(text(X0, H - 20, "1 = 一；N = 多；0..1 = 零或一。强调色 = 聚合根。服务记录实体合并画出 cd_service_record（接触）与 cd_service_item（分病种）；规则版本、团队成员、统计、授权、审计等见表结构图。", 9, SOFT, 400, SANS))
     o.append("</svg>")
     p = ATT / "ER-核心实体.svg"
     p.write_text("\n".join(o), encoding="utf-8")
@@ -602,7 +623,8 @@ def write_full():
             L += ["", "**索引**", "", "| 名称 | 类型 | 列 |", "| --- | --- | --- |", "| PRIMARY | 主键 | id |"]
             for n, cs in t["uniques"]:
                 L.append("| `%s` | 唯一 | %s |" % (n, ", ".join(cs)))
-            L.append("| `idx_tenant_id` | 普通 | tenant_id |")
+            if need_tenant_idx(t):
+                L.append("| `idx_tenant_id` | 普通 | tenant_id |")
             for n, cs in t["indexes"]:
                 L.append("| `%s` | 普通 | %s |" % (n, ", ".join(cs)))
             if t["kind"] == "full":
@@ -622,10 +644,102 @@ def write_full():
             L += ["> ```", ""]
     (OUT / "完整表结构与关系.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
+# ───────────── 一致性自检 ─────────────
+def check():
+    issues = []
+    for t in S.TABLES:
+        cols = full_cols(t)
+        names = [c["name"] for c in cols]
+        if len(set(names)) != len(names):
+            issues.append("重复列 %s" % t["name"])
+        for n in t["show"]:
+            if n not in names:
+                issues.append("show 列不存在 %s.%s" % (t["name"], n))
+        if len(t["show"]) > 9:
+            issues.append("show 超过 9 列 %s" % t["name"])
+        for n, cs in t["uniques"] + t["indexes"]:
+            for x in cs:
+                if x not in names:
+                    issues.append("索引列不存在 %s.%s(%s)" % (t["name"], n, x))
+        firsts = {cs[0] for _, cs in t["uniques"] + t["indexes"]} | {"tenant_id", "id"}
+        if t["kind"] == "full":
+            firsts |= {"create_user", "update_user", "deleted"}
+        for c in cols:
+            fk = flag(c, "fk=")
+            if fk:
+                tn, cn = fk.split(".")
+                if tn != "sys_user" and (tn not in TBL or cn not in [x["name"] for x in full_cols(TBL[tn])]):
+                    issues.append("外键目标不存在 %s.%s -> %s" % (t["name"], c["name"], fk))
+                if tn != "sys_user" and c["name"] not in firsts and (t["name"], c["name"]) not in S.NO_INDEX_OK:
+                    issues.append("外键列无索引 %s.%s" % (t["name"], c["name"]))
+            if c["type"].startswith("tinyint") and c["name"] != "id" and "（" not in c["comment"]:
+                issues.append("tinyint 无枚举说明 %s.%s" % (t["name"], c["name"]))
+            if c["type"] == "bit(1)" and not c["name"].startswith("is_"):
+                issues.append("bit 列无 is_ 前缀 %s.%s" % (t["name"], c["name"]))
+            if "停用" in c["comment"]:
+                issues.append("状态词应为禁用 %s.%s" % (t["name"], c["name"]))
+        for n, cs in t["uniques"]:
+            if t["kind"] == "full" and "deleted" not in cs:
+                issues.append("full 表唯一键缺 deleted %s.%s" % (t["name"], n))
+    fkpairs = {frozenset([a, b]) for a, ac, b, bc in refs() if b != "sys_user"}
+    for a, card, b, lab in REL:
+        if "sys_user" in (a, b) or "source_ref" in lab:
+            continue
+        if frozenset([a, b]) not in fkpairs and a != b:
+            issues.append("REL 无对应 FK %s-%s" % (a, b))
+    for a, ac, b, bc in refs():
+        if b != "sys_user" and a != b and not any({x[0], x[2]} == {a, b} for x in REL):
+            issues.append("FK 无 REL 边 %s->%s" % (a, b))
+    print("CHECK: %d issue(s)" % len(issues))
+    for i in issues:
+        print("  -", i)
+    return issues
+
+# ───────────── 随图文档（避免手写后与源文件漂移） ─────────────
+def fm(title, status, tags):
+    return "---\ntitle: %s\nstatus: %s\ntags:\n%s\nupdated: 2026-12-08\n---\n\n" % (
+        title, status, "\n".join("  - " + x for x in tags))
+
+def write_er_md():
+    parts = [fm("一期 ER 图", "草案待评审", ["慢病项目", "数据库设计", "ER图"]), "# 一期 ER 图\n",
+             "> [!note] 说明\n> 图由 `源/schema_def.py` 生成，Mermaid 文本在 `源/mermaid_*.mmd`。Obsidian 内可直接渲染；所有关系均为**逻辑外键**（项目惯例不建物理 FK）。实体内仅列关键列，全部列见 [[完整表结构与关系]]。\n",
+             "## 1. 核心实体关系（概念级）\n",
+             "8 个核心实体：居民、团队、病种纳管关系（聚合根）、任务、服务记录（接触 + 分病种合并画出）、异常、转诊、归档。\n",
+             "![[ER-核心实体.png]]\n", "SVG 版（可缩放）：[[ER-核心实体.svg]]\n",
+             "读图要点：\n- **纳管关系是聚合根**：任务、异常、转诊、服务记录都挂在某居民的某病种纳管上，两病共管是两条独立纳管。\n- **任务完成 ≠ 正式归档**：任务与归档状态分表，归档挂在分病种服务记录上。\n- **异常与转诊独立于随访**：原随访完成或归档，不会关闭异常待办和转诊追踪。\n- **任务与异常/转诊的关系用 `cd_task.source_ref` 多态引用**，不在异常/转诊表里反向存任务 ID。\n",
+             "## 2. 全量 ER（24 张表 + sys_user，关键列）\n", "```mermaid\n" + mermaid() + "\n```\n", "## 3. 分域 ER\n"]
+    for dk, dn in S.DOMAINS.items():
+        parts += ["### %s %s\n" % (dk, dn), "```mermaid\n" + mermaid(dk) + "\n```\n"]
+    parts.append("## 4. 关系清单\n\n见 [[完整表结构与关系#1. 关系总表（外键列 → 被引用表）]]。\n")
+    (OUT / "ER图.md").write_text("\n".join(parts), encoding="utf-8")
+
+def write_struct_md():
+    imgs = [("A 居民与合规", "表结构-A-居民与合规"), ("B 纳管与责任", "表结构-B-纳管与责任"), ("C 任务与规则", "表结构-C-任务与规则"),
+            ("D1 服务记录", "表结构-D1-服务记录"), ("D2 归档与核对", "表结构-D2-归档与核对"), ("E 异常与转诊", "表结构-E-异常与转诊"),
+            ("F 统计与审计", "表结构-F-统计与审计")]
+    L = [fm("一期表结构图", "草案待评审", ["慢病项目", "数据库设计", "表结构图"]), "# 一期表结构图\n",
+         "> [!tip] 图中只有关键列；**全部列、索引、关系与完整 DDL 见 [[完整表结构与关系]]**。\n",
+         "> [!note] 说明\n> 物理表级视图：字段名、SQL 类型、PK/FK/UQ 标记、关键索引。`UQ*` 表示复合唯一键的成员，不是单列唯一；`N:0..1` 表示可空外键。每张图只展示一个子系统，其余列以 `+ N more columns` 标出。`APPEND` 表示只追加（无 update/deleted）。所有表另含 `tenant_id`。\n"]
+    for t, f in imgs:
+        L += ["## %s\n" % t, "![[%s.png]]\n" % f, "SVG：[[%s.svg]]\n" % f]
+    (OUT / "表结构图.md").write_text("\n".join(L), encoding="utf-8")
+
+def write_ddl_md(body):
+    L = [fm("一期 MySQL DDL 草案", "草案待评审", ["慢病项目", "数据库设计", "DDL"]), "# 一期 MySQL DDL 草案\n",
+         "> [!warning] 草案，勿直接入库\n> 本文件由 `源/build.py` 生成（同目录 `源/ddl_mysql_draft.sql`）。尚未经评审，也**未在真实 MySQL 上执行**；仅用 sqlglot（mysql 方言）解析确认 CREATE TABLE 语法可解析。\n> 落地时按 [[新表落地清单]] 放入 Liquibase，并同步提供 PostgreSQL 版本。\n",
+         "```sql\n" + body.strip() + "\n```\n"]
+    (OUT / "DDL草案.md").write_text("\n".join(L), encoding="utf-8")
+
+
 def main():
-    write_ddl()
+    fill_rel()
+    if check():
+        sys.exit(1)
+    body = write_ddl()
     write_dict()
     write_full()
+    write_ddl_md(body)
+    write_struct_md()
     made = []
     for key, title, layout, edges, cap in DIAGRAMS:
         p, w, h = schema_diagram(key, "一期表结构 · " + title, layout, edges, cap)
@@ -637,6 +751,7 @@ def main():
     (HERE / "mermaid_full.mmd").write_text(mermaid(), encoding="utf-8")
     for dk in S.DOMAINS:
         (HERE / ("mermaid_%s.mmd" % dk)).write_text(mermaid(dk), encoding="utf-8")
+    write_er_md()
     print("tables", len(S.TABLES), "diagrams", made)
 
 if __name__ == "__main__":
