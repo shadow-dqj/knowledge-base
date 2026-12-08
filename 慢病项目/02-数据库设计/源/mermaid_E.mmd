@@ -1,0 +1,46 @@
+erDiagram
+    cd_abnormal {
+        bigint id PK
+        bigint enrollment_id FK
+        bigint source_item_id FK
+        tinyint abnormal_type
+        bit is_critical
+        tinyint status
+        bigint owner_user_id FK
+        date revisit_due_date
+    }
+    cd_referral {
+        bigint id PK
+        bigint enrollment_id FK
+        bigint abnormal_id FK
+        tinyint direction
+        tinyint issue_status
+        tinyint receive_status
+        tinyint follow_status
+        date follow_due_date
+    }
+    cd_referral_follow {
+        bigint id PK
+        bigint referral_id FK
+        tinyint action_type
+        bit is_compliant
+        tinyint evidence_type
+        datetime action_time
+        bigint create_user
+    }
+    cd_enrollment {
+        bigint id PK
+    }
+    cd_service_item {
+        bigint id PK
+    }
+    cd_task {
+        bigint id PK
+    }
+    cd_enrollment ||--o{ cd_abnormal : "异常"
+    cd_service_item |o--o{ cd_abnormal : "发现于"
+    cd_task |o--o| cd_abnormal : "复访任务"
+    cd_abnormal |o--o{ cd_referral : "转诊"
+    cd_enrollment ||--o{ cd_referral : "转诊"
+    cd_task |o--o| cd_referral : "接续任务"
+    cd_referral ||--o{ cd_referral_follow : "追踪动作"
