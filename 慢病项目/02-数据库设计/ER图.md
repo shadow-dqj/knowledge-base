@@ -8,14 +8,15 @@ tags:
 updated: 2026-12-08
 ---
 
+
 # 一期 ER 图
 
 > [!note] 说明
-> 图由 `源/schema_def.py` 生成，Mermaid 文本在 `源/mermaid_*.mmd`。Obsidian 内可直接渲染；所有关系均为**逻辑外键**（项目惯例不建物理 FK）。实体内仅列关键列，完整列见 [[数据字典]]。
+> 图由 `源/schema_def.py` 生成，Mermaid 文本在 `源/mermaid_*.mmd`。Obsidian 内可直接渲染；所有关系均为**逻辑外键**（项目惯例不建物理 FK）。实体内仅列关键列，全部列见 [[完整表结构与关系]]。
 
 ## 1. 核心实体关系（概念级）
 
-8 个核心实体：居民、团队、病种纳管关系（聚合根）、任务、分病种服务记录、异常、转诊、归档。
+8 个核心实体：居民、团队、病种纳管关系（聚合根）、任务、服务记录（接触 + 分病种合并画出）、异常、转诊、归档。
 
 ![[ER-核心实体.png]]
 
@@ -25,8 +26,9 @@ SVG 版（可缩放）：[[ER-核心实体.svg]]
 - **纳管关系是聚合根**：任务、异常、转诊、服务记录都挂在某居民的某病种纳管上，两病共管是两条独立纳管。
 - **任务完成 ≠ 正式归档**：任务与归档状态分表，归档挂在分病种服务记录上。
 - **异常与转诊独立于随访**：原随访完成或归档，不会关闭异常待办和转诊追踪。
+- **任务与异常/转诊的关系用 `cd_task.source_ref` 多态引用**，不在异常/转诊表里反向存任务 ID。
 
-## 2. 全量 ER（24 张表 + sys_user）
+## 2. 全量 ER（24 张表 + sys_user，关键列）
 
 ```mermaid
 erDiagram
@@ -63,7 +65,7 @@ erDiagram
         bigint id PK
         bigint item_id FK
         int version_no
-        bit is_current
+        tinyint current_flag
         tinyint status
         varchar receipt_ref
         bigint supersedes_id FK
@@ -110,12 +112,12 @@ erDiagram
     cd_handover {
         bigint id PK
         bigint enrollment_id FK
-        tinyint handover_type
+        tinyint object_type
+        bigint object_id
         bigint from_user_id FK
         bigint to_user_id FK
         tinyint status
         datetime submit_time
-        datetime confirm_time
     }
     cd_referral {
         bigint id PK
@@ -249,7 +251,7 @@ erDiagram
         bigint team_id FK
         bigint user_id FK
         tinyint member_role
-        bit can_custody
+        bit is_custodian
         date leave_date
     }
     sys_user {
@@ -277,10 +279,10 @@ erDiagram
     cd_archive_record ||--o{ cd_archive_log : "核对历史"
     cd_enrollment ||--o{ cd_abnormal : "异常"
     cd_service_item |o--o{ cd_abnormal : "发现于"
-    cd_task |o--o| cd_abnormal : "复访任务"
+    cd_abnormal ||--o{ cd_task : "复访任务(source_ref)"
     cd_abnormal |o--o{ cd_referral : "转诊"
     cd_enrollment ||--o{ cd_referral : "转诊"
-    cd_task |o--o| cd_referral : "接续任务"
+    cd_referral ||--o{ cd_task : "追踪/接续任务(source_ref)"
     cd_referral ||--o{ cd_referral_follow : "追踪动作"
     cd_rule_version ||--o{ cd_stat_batch : "口径"
     cd_stat_batch ||--o{ cd_stat_batch_item : "明细"
@@ -288,12 +290,19 @@ erDiagram
     sys_user ||--o{ cd_team_member : "账号"
     sys_user ||--o{ cd_access_grant : "被授权"
     sys_user ||--o{ cd_audit_log : "操作者(逻辑)"
+    cd_resident ||--o{ cd_task : "引用:resident_id"
+    cd_enrollment ||--o{ cd_archive_record : "引用:enrollment_id"
+    cd_resident ||--o{ cd_abnormal : "引用:resident_id"
+    cd_resident ||--o{ cd_referral : "引用:resident_id"
+    cd_team |o--o{ cd_stat_batch : "引用:team_id"
+    cd_enrollment |o--o{ cd_access_grant : "引用:enrollment_id"
+    cd_resident |o--o{ cd_audit_log : "引用:resident_id"
 ```
-
 
 ## 3. 分域 ER
 
 ### A 居民与合规
+
 ```mermaid
 erDiagram
     cd_consent {
@@ -329,13 +338,25 @@ erDiagram
         tinyint status
         bigint handled_by FK
     }
+    cd_abnormal {
+        bigint id PK
+    }
     cd_access_grant {
+        bigint id PK
+    }
+    cd_audit_log {
         bigint id PK
     }
     cd_enrollment {
         bigint id PK
     }
+    cd_referral {
+        bigint id PK
+    }
     cd_service_record {
+        bigint id PK
+    }
+    cd_task {
         bigint id PK
     }
     cd_resident ||--o{ cd_resident_contact : "联系人/代理人"
@@ -344,9 +365,14 @@ erDiagram
     cd_resident ||--o{ cd_enrollment : "病种纳管"
     cd_resident ||--o{ cd_service_record : "服务接触"
     cd_resident |o--o{ cd_access_grant : "授权"
+    cd_resident ||--o{ cd_task : "引用:resident_id"
+    cd_resident ||--o{ cd_abnormal : "引用:resident_id"
+    cd_resident ||--o{ cd_referral : "引用:resident_id"
+    cd_resident |o--o{ cd_audit_log : "引用:resident_id"
 ```
 
 ### B 纳管与责任
+
 ```mermaid
 erDiagram
     cd_enrollment {
@@ -372,12 +398,12 @@ erDiagram
     cd_handover {
         bigint id PK
         bigint enrollment_id FK
-        tinyint handover_type
+        tinyint object_type
+        bigint object_id
         bigint from_user_id FK
         bigint to_user_id FK
         tinyint status
         datetime submit_time
-        datetime confirm_time
     }
     cd_team {
         bigint id PK
@@ -391,10 +417,16 @@ erDiagram
         bigint team_id FK
         bigint user_id FK
         tinyint member_role
-        bit can_custody
+        bit is_custodian
         date leave_date
     }
     cd_abnormal {
+        bigint id PK
+    }
+    cd_access_grant {
+        bigint id PK
+    }
+    cd_archive_record {
         bigint id PK
     }
     cd_referral {
@@ -407,6 +439,9 @@ erDiagram
         bigint id PK
     }
     cd_service_item {
+        bigint id PK
+    }
+    cd_stat_batch {
         bigint id PK
     }
     cd_task {
@@ -426,9 +461,13 @@ erDiagram
     cd_enrollment ||--o{ cd_abnormal : "异常"
     cd_enrollment ||--o{ cd_referral : "转诊"
     sys_user ||--o{ cd_team_member : "账号"
+    cd_enrollment ||--o{ cd_archive_record : "引用:enrollment_id"
+    cd_team |o--o{ cd_stat_batch : "引用:team_id"
+    cd_enrollment |o--o{ cd_access_grant : "引用:enrollment_id"
 ```
 
 ### C 任务与规则
+
 ```mermaid
 erDiagram
     cd_rule_version {
@@ -469,6 +508,9 @@ erDiagram
     cd_referral {
         bigint id PK
     }
+    cd_resident {
+        bigint id PK
+    }
     cd_service_record {
         bigint id PK
     }
@@ -480,12 +522,14 @@ erDiagram
     cd_rule_version |o--o{ cd_task : "生成规则"
     cd_task ||--o{ cd_task_log : "动作历史"
     cd_task |o--o{ cd_service_record : "完成依据"
-    cd_task |o--o| cd_abnormal : "复访任务"
-    cd_task |o--o| cd_referral : "接续任务"
+    cd_abnormal ||--o{ cd_task : "复访任务(source_ref)"
+    cd_referral ||--o{ cd_task : "追踪/接续任务(source_ref)"
     cd_rule_version ||--o{ cd_stat_batch : "口径"
+    cd_resident ||--o{ cd_task : "引用:resident_id"
 ```
 
 ### D 服务记录与归档
+
 ```mermaid
 erDiagram
     cd_archive_log {
@@ -501,7 +545,7 @@ erDiagram
         bigint id PK
         bigint item_id FK
         int version_no
-        bit is_current
+        tinyint current_flag
         tinyint status
         varchar receipt_ref
         bigint supersedes_id FK
@@ -557,9 +601,11 @@ erDiagram
     cd_archive_record |o--o| cd_archive_record : "更正版本"
     cd_archive_record ||--o{ cd_archive_log : "核对历史"
     cd_service_item |o--o{ cd_abnormal : "发现于"
+    cd_enrollment ||--o{ cd_archive_record : "引用:enrollment_id"
 ```
 
 ### E 异常与转诊
+
 ```mermaid
 erDiagram
     cd_abnormal {
@@ -594,6 +640,9 @@ erDiagram
     cd_enrollment {
         bigint id PK
     }
+    cd_resident {
+        bigint id PK
+    }
     cd_service_item {
         bigint id PK
     }
@@ -602,14 +651,17 @@ erDiagram
     }
     cd_enrollment ||--o{ cd_abnormal : "异常"
     cd_service_item |o--o{ cd_abnormal : "发现于"
-    cd_task |o--o| cd_abnormal : "复访任务"
+    cd_abnormal ||--o{ cd_task : "复访任务(source_ref)"
     cd_abnormal |o--o{ cd_referral : "转诊"
     cd_enrollment ||--o{ cd_referral : "转诊"
-    cd_task |o--o| cd_referral : "接续任务"
+    cd_referral ||--o{ cd_task : "追踪/接续任务(source_ref)"
     cd_referral ||--o{ cd_referral_follow : "追踪动作"
+    cd_resident ||--o{ cd_abnormal : "引用:resident_id"
+    cd_resident ||--o{ cd_referral : "引用:resident_id"
 ```
 
 ### F 统计与审计
+
 ```mermaid
 erDiagram
     cd_access_grant {
@@ -650,10 +702,16 @@ erDiagram
         tinyint role
         varchar reason
     }
+    cd_enrollment {
+        bigint id PK
+    }
     cd_resident {
         bigint id PK
     }
     cd_rule_version {
+        bigint id PK
+    }
+    cd_team {
         bigint id PK
     }
     sys_user {
@@ -664,9 +722,11 @@ erDiagram
     cd_resident |o--o{ cd_access_grant : "授权"
     sys_user ||--o{ cd_access_grant : "被授权"
     sys_user ||--o{ cd_audit_log : "操作者(逻辑)"
+    cd_team |o--o{ cd_stat_batch : "引用:team_id"
+    cd_enrollment |o--o{ cd_access_grant : "引用:enrollment_id"
+    cd_resident |o--o{ cd_audit_log : "引用:resident_id"
 ```
-
 
 ## 4. 关系清单
 
-见 [[一期表设计总览#表与对应需求]]。
+见 [[完整表结构与关系#1. 关系总表（外键列 → 被引用表）]]。
