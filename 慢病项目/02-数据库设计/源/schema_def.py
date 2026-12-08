@@ -108,6 +108,32 @@ table("cd_consent", "个人信息处理依据", "A", "full",
       indexes=[("idx_resident_purpose", ["resident_id", "purpose"])],
       show=["id", "resident_id", "purpose", "legal_basis", "consent_status", "valid_to"])
 
+table("cd_resident_account", "居民端账号绑定", "A", "full",
+      "居民/患者小程序与居民主档的实名绑定关系；支持本人与授权代理人绑定，登录凭据使用不可逆摘要，手机号字段加密。",
+      "REQ-07 / I1 / I4",
+      [
+       c("resident_id", "bigint", "居民ID", "nn", "fk=cd_resident.id"),
+       c("contact_id", "bigint", "代理人记录ID（bind_role=2 时关联 cd_resident_contact）", "fk=cd_resident_contact.id"),
+       c("bind_role", "tinyint UNSIGNED", "绑定身份（1：居民本人；2：授权代理人/家属）", "nn", "d=1"),
+       c("channel", "tinyint UNSIGNED", "登录渠道（1：微信小程序；2：手机号验证码；3：App）", "nn", "d=1"),
+       c("openid_hash", "char(64)", "微信OpenID摘要（HMAC-SHA256，不可逆）"),
+       c("unionid_hash", "char(64)", "微信UnionID摘要（HMAC-SHA256，不可逆）"),
+       c("phone_enc", "varchar(256)", "登录手机号（字段加密）"),
+       c("phone_hash", "char(64)", "登录手机号匹配摘要（HMAC-SHA256，不可逆）"),
+       c("phone_tail", "char(4)", "手机号尾号（展示用）"),
+       c("verify_status", "tinyint UNSIGNED", "实名绑定状态（1：待核验；2：已绑定；3：已解绑；4：已冻结）", "nn", "d=1"),
+       c("verified_time", "datetime", "绑定核验时间"),
+       c("unbind_time", "datetime", "解绑时间"),
+       c("unbind_reason", "varchar(200)", "解绑或冻结原因（不含临床详情）"),
+       c("last_login_time", "datetime", "最近登录时间"),
+      ],
+      uniques=[("uk_tenant_channel_openid", ["tenant_id", "channel", "openid_hash", "deleted"]),
+               ("uk_tenant_resident_role_phone", ["tenant_id", "resident_id", "bind_role", "phone_hash", "deleted"])],
+      indexes=[("idx_resident_id", ["resident_id"]), ("idx_contact_id", ["contact_id"]),
+               ("idx_phone_hash", ["tenant_id", "phone_hash"])],
+      show=["id", "resident_id", "contact_id", "bind_role", "channel", "verify_status"],
+      notes="居民端账号与机构员工账号（sys_user）严格隔离；代理人访问仍须校验 cd_resident_contact 代理范围与有效期，以及 cd_consent 有效依据。")
+
 # ───────────── B 纳管与责任 ─────────────
 table("cd_team", "随访团队", "B", "full",
       "家庭医生/随访团队；患者归属按团队与责任人确定，不用通用组织树代替。",
