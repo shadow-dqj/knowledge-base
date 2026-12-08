@@ -19,7 +19,7 @@ updated: 2026-12-08
 -- liquibase formatted sql
 
 -- changeset chronic:1
--- comment 慢病管理一期表结构（草案，未评审，勿直接入库）
+-- comment 慢病管理一期表结构（MySQL）
 
 -- ───── A 居民与合规 ─────
 CREATE TABLE IF NOT EXISTS `cd_resident` (
@@ -125,6 +125,39 @@ CREATE TABLE IF NOT EXISTS `cd_consent` (
     INDEX `idx_update_user`(`update_user`),
     INDEX `idx_deleted`(`deleted`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='个人信息处理依据表';
+
+CREATE TABLE IF NOT EXISTS `cd_resident_account` (
+    `id`          bigint       AUTO_INCREMENT              COMMENT 'ID',
+    `tenant_id` bigint NOT NULL DEFAULT 0 COMMENT '租户ID',
+    `resident_id` bigint NOT NULL COMMENT '居民ID',
+    `contact_id` bigint DEFAULT NULL COMMENT '代理人记录ID（bind_role=2 时关联 cd_resident_contact）',
+    `bind_role` tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT '绑定身份（1：居民本人；2：授权代理人/家属）',
+    `channel` tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT '登录渠道（1：微信小程序；2：手机号验证码；3：App）',
+    `openid_hash` char(64) DEFAULT NULL COMMENT '微信OpenID摘要（HMAC-SHA256，不可逆）',
+    `unionid_hash` char(64) DEFAULT NULL COMMENT '微信UnionID摘要（HMAC-SHA256，不可逆）',
+    `phone_enc` varchar(256) DEFAULT NULL COMMENT '登录手机号（字段加密）',
+    `phone_hash` char(64) DEFAULT NULL COMMENT '登录手机号匹配摘要（HMAC-SHA256，不可逆）',
+    `phone_tail` char(4) DEFAULT NULL COMMENT '手机号尾号（展示用）',
+    `verify_status` tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT '实名绑定状态（1：待核验；2：已绑定；3：已解绑；4：已冻结）',
+    `verified_time` datetime DEFAULT NULL COMMENT '绑定核验时间',
+    `unbind_time` datetime DEFAULT NULL COMMENT '解绑时间',
+    `unbind_reason` varchar(200) DEFAULT NULL COMMENT '解绑或冻结原因（不含临床详情）',
+    `last_login_time` datetime DEFAULT NULL COMMENT '最近登录时间',
+    `create_user` bigint NOT NULL COMMENT '创建人',
+    `create_time` datetime NOT NULL COMMENT '创建时间',
+    `update_user` bigint DEFAULT NULL COMMENT '修改人',
+    `update_time` datetime DEFAULT NULL COMMENT '修改时间',
+    `deleted` bigint NOT NULL DEFAULT 0 COMMENT '是否已删除（0：否；id：是）',
+    PRIMARY KEY (`id`),
+    UNIQUE INDEX `uk_tenant_channel_openid`(`tenant_id`, `channel`, `openid_hash`, `deleted`),
+    UNIQUE INDEX `uk_tenant_resident_role_phone`(`tenant_id`, `resident_id`, `bind_role`, `phone_hash`, `deleted`),
+    INDEX `idx_resident_id`(`resident_id`),
+    INDEX `idx_contact_id`(`contact_id`),
+    INDEX `idx_phone_hash`(`tenant_id`, `phone_hash`),
+    INDEX `idx_create_user`(`create_user`),
+    INDEX `idx_update_user`(`update_user`),
+    INDEX `idx_deleted`(`deleted`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='居民端账号绑定表';
 
 
 -- ───── B 纳管与责任 ─────
